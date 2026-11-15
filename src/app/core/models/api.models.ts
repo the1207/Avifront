@@ -1,4 +1,26 @@
-export const API_URL = 'http://localhost:8080/api';
+import { environment } from '../../../environments/environment';
+
+export function resolveApiUrl(): string {
+  if (typeof window !== 'undefined') {
+    const runtimeConfig = (window as unknown as { __API_URL__?: string }).__API_URL__;
+    if (runtimeConfig) {
+      return runtimeConfig;
+    }
+
+    const storedUrl = localStorage.getItem('gestnutri_api_url');
+    if (storedUrl) {
+      return storedUrl;
+    }
+
+    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+      return 'http://localhost:8080/api';
+    }
+  }
+
+  return environment.apiUrl;
+}
+
+export const API_URL = resolveApiUrl();
 
 export type Role = 'NUTRITIONNISTE' | 'GESTIONNAIRE_ACHATS' | 'OPERATEUR_ATELIER' | 'ADMINISTRATEUR';
 export const ROLES: Role[] = ['NUTRITIONNISTE', 'GESTIONNAIRE_ACHATS', 'OPERATEUR_ATELIER', 'ADMINISTRATEUR'];
