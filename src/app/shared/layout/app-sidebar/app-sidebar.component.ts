@@ -1,12 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
-import { AuthService } from '../../../core/auth/auth.service';
-import { Role } from '../../../core/models/api.models';
 import { SidebarService } from '../../services/sidebar.service';
 
-type NavItem = { name: string; path: string; roles?: Role[] };
+type NavItem = { name: string; path: string };
 
 @Component({
   selector: 'app-sidebar',
@@ -14,31 +12,31 @@ type NavItem = { name: string; path: string; roles?: Role[] };
   templateUrl: './app-sidebar.component.html',
 })
 export class AppSidebarComponent {
-  private auth = inject(AuthService);
-  private router = inject(Router);
+  private router: Router;
   private routeSubscription?: Subscription;
 
   private readonly tousLesItems: NavItem[] = [
     { name: 'Accueil', path: '/' },
-    { name: 'Optimisation', path: '/optimisation', roles: ['NUTRITIONNISTE', 'ADMINISTRATEUR'] },
-    { name: 'Formules', path: '/formules', roles: ['NUTRITIONNISTE', 'OPERATEUR_ATELIER', 'ADMINISTRATEUR'] },
-    { name: 'Profils nutritionnels', path: '/profils', roles: ['NUTRITIONNISTE', 'ADMINISTRATEUR'] },
-    { name: 'Matières premières', path: '/matieres-premieres', roles: ['GESTIONNAIRE_ACHATS', 'ADMINISTRATEUR'] },
-    { name: 'Utilisateurs', path: '/utilisateurs', roles: ['ADMINISTRATEUR'] },
+    { name: 'Optimisation', path: '/optimisation' },
+    { name: 'Formules', path: '/formules' },
+    { name: 'Profils nutritionnels', path: '/profils' },
+    { name: 'Matières premières', path: '/matieres-premieres' },
+    { name: 'Utilisateurs', path: '/utilisateurs' },
   ];
 
   readonly isExpanded$;
   readonly isMobileOpen$;
   readonly isHovered$;
 
-  constructor(public sidebarService: SidebarService) {
+  constructor(public sidebarService: SidebarService, router: Router) {
+    this.router = router;
     this.isExpanded$ = sidebarService.isExpanded$;
     this.isMobileOpen$ = sidebarService.isMobileOpen$;
     this.isHovered$ = sidebarService.isHovered$;
   }
 
   get navItems(): NavItem[] {
-    return this.tousLesItems.filter(item => !item.roles || this.auth.hasRole(...item.roles));
+    return this.tousLesItems;
   }
 
   ngOnInit() {

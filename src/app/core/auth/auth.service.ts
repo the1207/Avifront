@@ -2,7 +2,14 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs';
-import { API_URL, Role } from '../models/api.models';
+import { API_URL, ROLES, Role } from '../models/api.models';
+
+/** Rôles hérités encore présents dans d'anciens jetons JWT. */
+const ANCIENS_ROLES: Record<string, Role> = {
+  NUTRITIONNISTE: 'UTILISATEUR',
+  GESTIONNAIRE_ACHATS: 'UTILISATEUR',
+  OPERATEUR_ATELIER: 'UTILISATEUR',
+};
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -26,7 +33,18 @@ export class AuthService {
   });
 
   email = computed(() => this.payload()?.sub ?? '');
-  role = computed(() => this.payload()?.role?.replace('ROLE_', '') as Role | undefined);
+  role = computed<Role | undefined>(() => {
+    const valeur = this.payload()?.role?.replace('ROLE_', '');
+    if (!valeur) return undefined;
+    if (ROLES.includes(valeur as Role)) return valeur as Role;
+    return ANCIENS_ROLES[valeur];
+  });
+  roleLabel = computed(() => {
+    const role = this.role();
+    if (role === 'ADMINISTRATEUR') return 'Administrateur';
+    if (role === 'UTILISATEUR') return 'Utilisateur';
+    return '';
+  });
   isLoggedIn = computed(() => {
     const payload = this.payload();
     return !!payload && payload.exp * 1000 > Date.now();

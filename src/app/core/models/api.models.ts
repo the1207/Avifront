@@ -22,8 +22,8 @@ export function resolveApiUrl(): string {
 
 export const API_URL = resolveApiUrl();
 
-export type Role = 'NUTRITIONNISTE' | 'GESTIONNAIRE_ACHATS' | 'OPERATEUR_ATELIER' | 'ADMINISTRATEUR';
-export const ROLES: Role[] = ['NUTRITIONNISTE', 'GESTIONNAIRE_ACHATS', 'OPERATEUR_ATELIER', 'ADMINISTRATEUR'];
+export type Role = 'UTILISATEUR' | 'ADMINISTRATEUR';
+export const ROLES: Role[] = ['UTILISATEUR', 'ADMINISTRATEUR'];
 
 /** Doit correspondre exactement a l'enum NutrientType du backend. */
 export const NUTRIMENTS = [

@@ -1,6 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AuthService } from '../../core/auth/auth.service';
 import { ROLES, Role, Utilisateur } from '../../core/models/api.models';
 import { UtilisateurService } from '../../core/services/api.services';
 import { messageErreur } from '../../core/services/download';
@@ -91,11 +90,7 @@ import { messageErreur } from '../../core/services/download';
                 <div class="flex justify-end gap-3">
                   <button class="text-brand-600 dark:text-brand-400" (click)="consulter(utilisateur)">Consulter</button>
                   <button class="text-brand-600 dark:text-brand-400" (click)="ouvrirModification(utilisateur)">Modifier</button>
-                  @if (utilisateur.email.toLowerCase() === auth.email().toLowerCase()) {
-                    <span class="text-gray-500">Compte actuel</span>
-                  } @else {
-                    <button class="text-error-600 dark:text-error-400" (click)="supprimer(utilisateur)">Supprimer</button>
-                  }
+                  <button class="text-error-600 dark:text-error-400" (click)="supprimer(utilisateur)">Supprimer</button>
                 </div>
               </td>
             </tr>
@@ -109,7 +104,6 @@ import { messageErreur } from '../../core/services/download';
 })
 export class UtilisateursComponent {
   private api = inject(UtilisateurService);
-  auth = inject(AuthService);
 
   roles = ROLES;
   utilisateurs = signal<Utilisateur[]>([]);
@@ -118,11 +112,11 @@ export class UtilisateursComponent {
   creationEnCours = signal(false);
   modificationEnCours = signal(false);
   editionId = signal<number | null>(null);
-  edition: { email: string; role: Role; motDePasse: string } = { email: '', role: 'NUTRITIONNISTE', motDePasse: '' };
+  edition: { email: string; role: Role; motDePasse: string } = { email: '', role: 'UTILISATEUR', motDePasse: '' };
   nouveau: { email: string; motDePasse: string; role: Role } = {
     email: '',
     motDePasse: '',
-    role: 'NUTRITIONNISTE',
+    role: 'UTILISATEUR',
   };
 
   constructor() { this.charger(); }
@@ -145,7 +139,7 @@ export class UtilisateursComponent {
     this.api.create({ ...this.nouveau, email }).subscribe({
       next: () => {
         this.creationEnCours.set(false);
-        this.nouveau = { email: '', motDePasse: '', role: 'NUTRITIONNISTE' };
+        this.nouveau = { email: '', motDePasse: '', role: 'UTILISATEUR' };
         this.charger();
       },
       error: error => {
@@ -176,7 +170,7 @@ export class UtilisateursComponent {
 
   annulerModification() {
     this.editionId.set(null);
-    this.edition = { email: '', role: 'NUTRITIONNISTE', motDePasse: '' };
+    this.edition = { email: '', role: 'UTILISATEUR', motDePasse: '' };
   }
 
   enregistrerModification() {
@@ -208,7 +202,6 @@ export class UtilisateursComponent {
   }
 
   supprimer(utilisateur: Utilisateur) {
-    if (utilisateur.email.toLowerCase() === this.auth.email().toLowerCase()) return;
     if (!confirm(`Supprimer ${utilisateur.email} ?`)) return;
     this.erreur.set('');
     this.api.delete(utilisateur.id).subscribe({

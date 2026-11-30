@@ -1,5 +1,4 @@
 import { Component, inject, signal } from '@angular/core';
-import { AuthService } from '../../core/auth/auth.service';
 import { Formule } from '../../core/models/api.models';
 import { FormuleService } from '../../core/services/api.services';
 import { messageErreur, telecharger } from '../../core/services/download';
@@ -31,9 +30,7 @@ import { messageErreur, telecharger } from '../../core/services/download';
             <div class="flex flex-wrap gap-2">
               <button type="button" class="rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:ring-gray-700" (click)="exporter(formule, 'csv')">CSV</button>
               <button type="button" class="rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:ring-gray-700" (click)="exporter(formule, 'pdf')">PDF</button>
-              @if (auth.hasRole('NUTRITIONNISTE', 'ADMINISTRATEUR')) {
-                <button type="button" class="rounded-lg px-3 py-1.5 text-sm font-medium text-error-600 hover:bg-error-50 dark:text-error-400" (click)="supprimer(formule)">Supprimer</button>
-              }
+              <button type="button" class="rounded-lg px-3 py-1.5 text-sm font-medium text-error-600 hover:bg-error-50 dark:text-error-400" (click)="supprimer(formule)">Supprimer</button>
             </div>
           </div>
 
@@ -88,7 +85,6 @@ import { messageErreur, telecharger } from '../../core/services/download';
 })
 export class FormulesComponent {
   private api = inject(FormuleService);
-  auth = inject(AuthService);
 
   formules = signal<Formule[]>([]);
   ouvert = signal<number | null>(null);
