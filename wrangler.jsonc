@@ -1,7 +1,7 @@
 {
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "tailadmin-angular-free",
-  "compatibility_date": "2026-09-11",
+  "compatibility_date": "2026-11-17",
   "observability": {
     "enabled": true
   },
